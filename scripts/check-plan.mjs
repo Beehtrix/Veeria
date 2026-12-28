@@ -47,8 +47,11 @@ export function gate({ planResult, desktop, web }) {
 async function main([command]) {
   const { env } = process;
   if (command === 'plan') {
-    const { number, all } = api();
+    const { number, get, all } = api();
     const p = plan(await all(`pulls/${number}/files`));
+    // The list is always the newest commit's. After a push it no longer fits the commit under test.
+    const { head } = await get(`pulls/${number}`);
+    if (head.sha !== env.HEAD_SHA) throw new Error('New commits arrived. Take the label off and add it again.');
     const out = `desktop=${p.desktop}\nall-systems=${p.allSystems}\nweb=${p.web}\n`;
     process.stdout.write(out);
     if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, out);

@@ -59,7 +59,8 @@ export function linkedIssues(text) {
 
 /** Letters and digits only, so "1." or "- [ ]" doesn't pass for an answer. */
 const written = (text) => (text ?? '').replace(/[^\p{L}\p{N}]/gu, '').length;
-const reason = (text, start) => written(new RegExp(`${start}:(.*)`, 'i').exec(text ?? '')?.[1]) >= 10;
+/** A line that starts with the given words and a reason. A bullet, quote mark or bold before them is fine. */
+const reason = (text, start) => written(new RegExp(`^[\\s>*_-]*${start}:(.*)`, 'im').exec(text ?? '')?.[1]) >= 10;
 const list = (names) => names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
 
 /**
@@ -161,7 +162,7 @@ export function report(results) {
     failed.length ? `## ${failed.length} of ${results.length} rules need a fix` : `## All ${results.length} rules are met`,
     '',
     ...failed.flatMap((r) => r.problems.map((p) => `- **${markup(r.rule)}:** ${markup(p)}`)),
-    ...(failed.length ? ['', 'Fix these and the check runs again by itself. The rules are in CONTRIBUTING.md.'] : []),
+    ...(failed.length ? ['', 'The check runs again when you push or edit the description. If you were assigned to the issue just now, edit the description to start it. The rules are in CONTRIBUTING.md.'] : []),
     '',
     ...results.filter((r) => !r.problems.length).map((r) => `- ✓ ${markup(r.rule)}`),
   ].join('\n');

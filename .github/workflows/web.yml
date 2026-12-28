@@ -4,7 +4,7 @@ on:
   workflow_call:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'apps/desktop/**', 'packages/contracts/**', 'pnpm-lock.yaml', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'apps/desktop/**', 'packages/contracts/**', 'docs/images/**', 'pnpm-lock.yaml', '.github/workflows/web.yml']
   workflow_dispatch:
 
 permissions:

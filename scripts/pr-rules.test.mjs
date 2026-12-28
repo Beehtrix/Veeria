@@ -131,6 +131,9 @@ test('sections, boxes, pictures and tests', () => {
   only(broken({ files: code }), /A test/);
   only(broken({ files: code, pr: { body: BODY.replace('Ran pnpm', 'No test because: no\nRan pnpm') } }), /A test/);
   assert.deepEqual(broken({ files: code, pr: { body: BODY.replace('Ran pnpm', 'No test because: the label is text only\nRan pnpm') } }), []);
+  for (const [line, met] of [['- **No test because:** the label is text only', true], ['I wrote no test because: the label is text only', false]]) {
+    assert.equal(broken({ files: code, pr: { body: BODY.replace('Ran pnpm', `${line}\nRan pnpm`) } }).length, met ? 0 : 1, line);
+  }
   const rust = 'crates/veeria-engine/src/gate.rs';
   only(broken({ files: [file(rust, { patch: '+fn a() {}' })] }), /A test/);
   assert.deepEqual(broken({ files: [file(rust, { patch: '+    #[tokio::test]\n+    async fn a() {}' })] }), []);

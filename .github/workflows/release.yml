@@ -10,7 +10,7 @@ on:
   # (nothing is uploaded without a tag).
   pull_request:
     types: [labeled]
-    paths: ['.github/workflows/release.yml', 'apps/desktop/src-tauri/**', 'scripts/fetch-*.mjs']
+    paths: ['.github/workflows/release.yml', 'apps/desktop/src-tauri/**', 'packaging/**', 'scripts/fetch-*.mjs']
   workflow_dispatch:
     inputs:
       tag:
