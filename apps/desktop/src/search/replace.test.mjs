@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { replaceAt, replacementFor } from './replace.ts';
+import { highlightParts, previewText, replaceAt, replacementFor } from './replace.ts';
 
 const oneLine = (query, flags) => new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
 
@@ -46,4 +46,21 @@ test('regex mode still expands group codes', () => {
   const repl = replacementFor('$2$1', true);
   assert.equal('X1'.replace(re, repl), '1X');
   assert.equal(replaceAt('X1', re, 0, repl)?.out, '1X');
+});
+
+
+test('preview keeps trailing spaces and tabs so it matches what replace writes', () => {
+  for (const { line, query, col } of [
+    { line: 'a foo ', query: 'foo ', col: 3 },
+    { line: 'a\tfoo bar', query: '\tfoo', col: 2 },
+  ]) {
+    const re = oneLine(query, 'gi');
+    const written = line.replace(re, replacementFor('X', false));
+    const parts = highlightParts(line, col, re, replacementFor('X', false));
+    const preview = parts.map((part) => (part.matched ? part.replaced ?? part.text : part.text)).join('');
+    assert.equal(preview, written);
+    assert.ok(parts.some((part) => part.matched), `no match highlighted for ${JSON.stringify(query)}`);
+  }
+  assert.equal(previewText('foo   ', 1), 'foo   ');
+  assert.equal(previewText('a\tfoo', 1), 'a\tfoo');
 });

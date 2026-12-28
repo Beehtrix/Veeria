@@ -4,7 +4,7 @@ import { isDemo } from '../core/bridge';
 import { Icon } from '../shell/Icon';
 import { showChord } from '../commands/registry';
 import type { SearchResult } from '@veeria/contracts';
-import { replaceAt, replacementFor } from './replace';
+import { highlightParts, replaceAt, replacementFor } from './replace';
 
 export type Hit = { path: string; line: number; col: number; text: string };
 const MAX_HITS = 2000;
@@ -232,21 +232,11 @@ export function SearchPanel() {
 }
 
 function highlight(text: string, col: number, re: RegExp | null, repl: string | null = null) {
-  const t = text.replace(/\t/g, '  ');
-  // Show the match near the start when the line is long.
-  const start = Math.max(0, col - 1 - 10);
-  const shown = (start > 0 ? '…' : '') + t.slice(start, start + 240).trimEnd();
-  if (!re) return shown;
-  const parts: React.ReactNode[] = [];
-  let last = 0;
-  re.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  let guard = 0;
-  while ((m = re.exec(shown)) && guard++ < 50) {
-    if (m[0] === '') { re.lastIndex++; continue; }
-    parts.push(shown.slice(last, m.index), repl == null ? <mark key={m.index}>{m[0]}</mark> : <span key={m.index}><del>{m[0]}</del><ins>{replaceAt(shown, re, m.index, repl)?.out ?? m[0]}</ins></span>);
-    last = m.index + m[0].length;
-  }
-  parts.push(shown.slice(last));
-  return parts;
+  return highlightParts(text, col, re, repl).map((part, i) =>
+    !part.matched
+      ? part.text
+      : repl == null
+        ? <mark key={i}>{part.text}</mark>
+        : <span key={i}><del>{part.text}</del><ins>{part.replaced ?? part.text}</ins></span>,
+  );
 }
