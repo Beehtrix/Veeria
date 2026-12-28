@@ -1,5 +1,3 @@
-/** True for a regex that only searches one line. */
-
 /** Escapes `$` so String.replace writes the replacement text exactly as typed. */
 export function literalReplacement(repl: string): string {
   return repl.replace(/\$/g, '$$$$');
